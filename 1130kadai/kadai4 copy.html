@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-master.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/projapayuri/aframe-vr-kit@v0.4.0/vr-kit.js"></script>
+    <style>
+
+    </style>
+</head>
+
+<body>
+
+    <a-scene>
+        <a-sky color="lightblue"></a-sky>
+        <a-entity id="avatar" gltf-model="man.glb" position="-3 0 -3" scale="0.5 0.5 0.5" avatar="
+            view:third;
+            avatarDirection:180;
+            walk:CharacterArmature|Walk;
+            idle:CharacterArmature|Idle;
+            cameraFollow:false;
+            moveSpeed:1;
+        ">
+        </a-entity>
+
+        <a-entity id="map" gltf-model="beach.glb" position="0 0 0" scale="24 24 24" walkable>
+        </a-entity>
+
+        <a-entity id="crab" gltf-model="crab.glb" position="-4 0.1 -7" scale="0.01 0.01 0.01" ground="#map" solid>
+        </a-entity>
+        <a-entity id="crabE" gltf-model="crabE.glb" position="-4 0.1 -7" scale="1 1 1" ground="#map" solid
+            visible="false">
+        </a-entity>
+
+
+
+    </a-scene>
+
+
+
+    <script>
+
+const avatar = document.getElementById("avatar");
+const crab = document.getElementById("crab");
+const crabE = document.getElementById("crabE");
+
+const kick = new Audio("kick.mp3");
+
+let ePressed = false;
+let crabDead = false;
+
+document.addEventListener("keydown", (e) => {
+
+  if (e.key.toLowerCase() === "e") {
+    ePressed = true;
+  }
+
+});
+
+function checkCrab() {
+
+  if (crabDead) return;
+  if (!ePressed) return;
+  if (!isNear(avatar, crab, 1)) return;
+
+  crabDead = true;
+  ePressed = false;
+
+  // カニ差し替え
+  crab.setAttribute("visible", false);
+  crabE.setAttribute("visible", true);
+
+  kick.play();
+
+  // キック
+  avatar.setAttribute(
+    "avatar-motion",
+    "idle",
+    "CharacterArmature|Kick_Left"
+  );
+
+  // 1秒後 カニ噛みつき
+  setTimeout(() => {
+
+    crabE.setAttribute(
+      "avatar-motion",
+      "idle",
+      "MonsterArmature|Bite_Front"
+    );
+
+  }, 1000);
+
+  // 2秒後 Death
+  setTimeout(() => {
+
+    avatar.setAttribute(
+      "avatar-motion",
+      "idle",
+      "CharacterArmature|Death"
+    );
+
+  }, 2000);
+
+  // 5秒後 Idle
+  setTimeout(() => {
+
+    avatar.setAttribute(
+      "avatar-motion",
+      "idle",
+      "CharacterArmature|Idle"
+    );
+
+  }, 5000);
+
+}
+
+setInterval(checkCrab, 100);
+
+</script>
+</body>
+
+</html>

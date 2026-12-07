@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-master.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/projapayuri/aframe-vr-kit@v0.4.0/vr-kit.js"></script>
+    <style>
+        footer {
+            position: fixed;
+            bottom: 60px;
+            left: 10px;
+            z-index: 999;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a-scene>
+        <a-sky color="lightblue"></a-sky>
+        <a-entity id="avatar" gltf-model="man.glb" position="-3 0 -3" scale="0.5 0.5 0.5" avatar="
+            view:third;
+            avatarDirection:180;
+            walk:CharacterArmature|Walk;
+            idle:CharacterArmature|Idle;
+            cameraFollow:false;
+            moveSpeed:1;
+        ">
+        </a-entity>
+
+        <a-entity id="map" gltf-model="beach.glb" position="0 0 0" scale="24 24 24" walkable>
+        </a-entity>
+
+        <a-entity id="crab" gltf-model="crab.glb" position="-4 0.1 -7" scale="0.01 0.01 0.01" ground="#map" solid>
+        </a-entity>
+        <a-entity id="crabE" gltf-model="crabE.glb" position="-4 0.1 -7" scale="1 1 1" ground="#map" solid
+            visible="false">
+        </a-entity>
+        <a-entity id="foot" gltf-model="foot.glb" position="-3 0.2 0" scale="1 1 1"  solid>
+        </a-entity>
+        <a-entity id="octopus" gltf-model="octopus.glb" position="-3 0.2 0" scale="3 3 3" visible="false"  >
+        </a-entity>
+
+
+
+    </a-scene>
+
+    <footer>
+        <a href="https://github.com/ur96kin/ar/blob/main/README.md">README</a>
+        by GitHub
+        
+    </footer>
+
+
+    <script>
+        const avatar = document.getElementById("avatar");
+        const crab = document.getElementById("crab");
+        const crabE = document.getElementById("crabE");
+        const octopus = document.getElementById("octopus");
+        const kick = new Audio("kick.mp3");
+        const crabvoice = new Audio("crabvoice.mp3");
+        const voice = new Audio("voice.mp3");
+        const music = new Audio("music.mp3");
+
+        let ePressed = false;
+        let rPressed = false;
+        let crabDead = false;
+        let octDead=false;
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key.toLowerCase() !== "e"){
+                return;
+            } 
+            if(isNear(avatar,crab,1)){
+            ePressed = true;
+            }
+            avatar.setAttribute(
+                "avatar-motion",
+                "idle",
+                "CharacterArmature|Kick_Left"
+            );
+            setTimeout(() => {
+                avatar.setAttribute(
+                    "avatar-motion",
+                    "idle",
+                    "CharacterArmature|Idle"
+                );
+            }, 800);
+        });
+
+        document.addEventListener(
+            "keydown",(r)=>{
+                if(r.key.toLowerCase()!="r"){
+                    return;
+                }
+                if(isNear(avatar,foot,1)){
+                rPressed = true;
+                }
+                avatar.setAttribute(
+                    "avatar-motion",
+                    "idle",
+                    "CharacterArmature|Interact"
+                );
+                setTimeout(()=>{
+                    avatar.setAttribute(
+                    "avatar-motion",
+                    "idle",
+                    "CharacterArmature|Idle"
+                )
+                }, 1200);
+                });
+        
+
+
+        function checkCrab() {
+            if (crabDead) return;
+            if (!ePressed) return;
+            if (!isNear(avatar, crab, 1)) return;
+
+            crabDead = true;
+            ePressed = false;
+
+            crab.setAttribute("visible", false);
+            crabE.setAttribute("visible", true);
+            kick.play();
+            crabvoice.play();
+
+            setTimeout(() => {
+                crabE.setAttribute(
+                    "avatar-motion",
+                    "idle",
+                    "MonsterArmature|Bite_Front"
+                );
+                setTimeout(() => {
+                    avatar.setAttribute(
+                        "avatar-motion",
+                        "idle",
+                        "CharacterArmature|Death"
+                    );
+                    setTimeout(() => {
+                        avatar.setAttribute(
+                            "avatar-motion",
+                            "idle",
+                            "CharacterArmature|Idle"
+                        );
+                    }, 1000);
+                }, 200);
+            }, 1000);
+
+        }
+        setInterval(checkCrab, 100);
+
+
+        function checkOctopus(){
+           if((octDead===false)&&(rPressed===true)&&(isNear(avatar, foot, 1))){
+            octDead=true;
+            rPressed=false;
+
+            foot.setAttribute("visible",false);
+            octopus.setAttribute("visible",true);
+            voice.play();
+
+            setTimeout(()=>{
+                avatar.setAttribute(
+                    "avatar-motion",
+                    "idle",
+                    "CharacterArmature|Death"
+                )
+            
+            setTimeout(()=>{
+                avatar.setAttribute(
+                    "avatar-motion",
+                    "idle",
+                    "CharacterArmature|Idle"
+                )
+            },1000);
+            },200);
+        }
+    }
+    setInterval(checkOctopus, 100);
+
+    music.play();
+    </script>
+</body>
+
+</html>
