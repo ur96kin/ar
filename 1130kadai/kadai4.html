@@ -65,10 +65,12 @@
         const voice = new Audio("voice.mp3");
         const music = new Audio("music.mp3");
 
+        music.play();
         let ePressed = false;
         let rPressed = false;
         let crabDead = false;
         let octDead=false;
+        
 
         document.addEventListener("keydown", (e) => {
             if (e.key.toLowerCase() !== "e"){
@@ -182,7 +184,7 @@
     }
     setInterval(checkOctopus, 100);
 
-    music.play();
+    
     </script>
 </body>
 
